@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Storefront configuration including logo, hero banners, categories, payment numbers, and delivery charges.",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "heroBanners": { "type": "array", "description": "List of banner image URLs" },
+        "categories": { "type": "array", "description": "List of category objects with name and image URL" },
+        "bkash": { "type": "string", "maxLength": 20 },
+        "nagad": { "type": "string", "maxLength": 20 },
+        "delivery": { "type": "object", "description": "Delivery fees for inside, sub, outside Dhaka" }
+      },
+      "required": ["categories", "delivery"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Food or grocery item sold in Aura Shop.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "price": { "type": "number" },
+        "oldPrice": { "type": "number" },
+        "image": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 80 },
+        "tag": { "type": "string", "maxLength": 60 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" },
+        "code": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "image", "category", "active"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order submitted via AI chat assistant or checkout.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "pattern": "^AS-[A-Z0-9]{8}$", "maxLength": 12 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "district": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "thana": { "type": "string", "maxLength": 80 },
+        "village": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "mobile": { "type": "string", "pattern": "^01[3-9]\\d{8}$", "maxLength": 15 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "productCode": { "type": "string", "maxLength": 40 },
+        "unitPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "total": { "type": "number" },
+        "zone": { "type": "string", "enum": ["inside", "sub", "outside"] },
+        "paymentMethod": { "type": "string", "enum": ["bKash", "Nagad", "COD"] },
+        "paymentStatus": { "type": "string", "enum": ["Due", "Unverified", "Verified", "Paid"] },
+        "trx": { "type": "string", "maxLength": 20 },
+        "size": { "type": "string", "maxLength": 60 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Completed", "Cancelled", "Rejected"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "uid", "name", "district", "address", "mobile", "productName", "unitPrice", "quantity", "deliveryCharge", "total", "zone", "paymentMethod", "paymentStatus", "status"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile tracking completed order count for COD unlock.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 15 },
+        "completedCount": { "type": "number" }
+      },
+      "required": ["completedCount"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized admin role registry keyed by email or UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global storefront configuration document ('general')."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Storefront product catalog."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with owner and admin access."
+    },
+    "/customers/{uid}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer metadata and completedCount."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin access allowlist."
+    }
+  }
+}
